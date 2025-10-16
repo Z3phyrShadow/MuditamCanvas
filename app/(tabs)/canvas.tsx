@@ -153,7 +153,7 @@ const Canvas = () => {
     children: [],
   });
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
-  const { selectedComponent, setSelectedComponent, updateComponent } = useContext(CanvasContext);
+  const { selectedComponent, updateComponent } = useContext(CanvasContext);
   const [loading, setLoading] = useState(false);
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
