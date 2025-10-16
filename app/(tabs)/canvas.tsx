@@ -205,7 +205,35 @@ const Canvas = () => {
       Container: 'Container',
     };
 
-    const generateComponentCode = (component: CanvasComponent): string => {
+    const getSortedChildren = (component: CanvasComponent): CanvasComponent[] => {
+      const sortedChildren = [...(component.children || [])];
+      const flexDirection = component.props?.style?.flexDirection || 'column';
+
+      switch (flexDirection) {
+        case 'column':
+          sortedChildren.sort((a, b) => (a.y || 0) - (b.y || 0));
+          break;
+        case 'column-reverse':
+          sortedChildren.sort((a, b) => (b.y || 0) - (a.y || 0));
+          break;
+        case 'row':
+          sortedChildren.sort((a, b) => (a.x || 0) - (b.x || 0));
+          break;
+        case 'row-reverse':
+          sortedChildren.sort((a, b) => (b.x || 0) - (a.x || 0));
+          break;
+        default:
+          sortedChildren.sort((a, b) => (a.y || 0) - (b.y || 0));
+      }
+      return sortedChildren;
+    }
+
+    const generateComponentCode = (component: CanvasComponent, isRoot = false): string => {
+      if (isRoot && component.type === 'Container') {
+        const sortedChildren = getSortedChildren(component);
+        return sortedChildren.map(c => generateComponentCode(c, false)).join('\n');
+      }
+
       const componentName = componentMap[component.type];
       if (!componentName) {
         return '';
@@ -230,27 +258,8 @@ const Canvas = () => {
 
       let children = '';
       if (component.children) {
-        const sortedChildren = [...component.children]; // Create a copy to avoid mutating state
-        const flexDirection = component.props?.style?.flexDirection || 'column';
-
-        switch (flexDirection) {
-          case 'column':
-            sortedChildren.sort((a, b) => (a.y || 0) - (b.y || 0));
-            break;
-          case 'column-reverse':
-            sortedChildren.sort((a, b) => (b.y || 0) - (a.y || 0));
-            break;
-          case 'row':
-            sortedChildren.sort((a, b) => (a.x || 0) - (b.x || 0));
-            break;
-          case 'row-reverse':
-            sortedChildren.sort((a, b) => (b.x || 0) - (a.x || 0));
-            break;
-          default:
-            sortedChildren.sort((a, b) => (a.y || 0) - (b.y || 0)); // default to column
-        }
-
-        children = sortedChildren.map(generateComponentCode).join('\n');
+        const sortedChildren = getSortedChildren(component);
+        children = sortedChildren.map(c => generateComponentCode(c, false)).join('\n');
       }
 
       if (children) {
@@ -271,7 +280,7 @@ const Canvas = () => {
       const MyCard = () => {
         return (
           <View style={styles.container}>
-            ${generateComponentCode(rootComponent)}
+            ${generateComponentCode(rootComponent, true)}
           </View>
         );
       };

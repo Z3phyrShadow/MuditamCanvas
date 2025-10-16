@@ -10,9 +10,15 @@ import Container from '../../components/Container';
 
 const RenderCode = ({ code }: { code: string }) => {
   try {
-    const transformedCode = Babel.transform(code, {
+    const transformResult = Babel.transform(code, {
       presets: ['react'],
-    }).code;
+    });
+
+    const transformedCode = transformResult ? transformResult.code : null;
+
+    if (!transformedCode) {
+      return <Text>Error: Transformed code is empty.</Text>;
+    }
 
     const componentCode = transformedCode
       .replace(/import.*?;/g, '')
